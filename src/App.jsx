@@ -1,35 +1,55 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
-
+import { useState } from "react";
+import { useEffect } from "react";
+const URL = "https://dummyjson.com/recipes/search?q=";
+const debouceFn = (fn, delay) => {
+  let timerID;
+  return function (...args) {
+    clearTimeout(timerID);
+    timerID = setTimeout(() => {
+      fn(args);
+    }, delay);
+  };
+};
 function App() {
-  const [count, setCount] = useState(0)
-
+  const [searchTxt, setsearchTxt] = useState("");
+  const [recipes, setRecipes] = useState([]);
+  const fetchRecipe = async (txt) => {
+    const res = await fetch(URL + txt);
+    const data = await res.json();
+    setRecipes(data.recipes);
+  };
+  const deboucFetch = debouceFn(fetchRecipe, 700);
+  // useEffect(() => {
+  //   deboucFetch();
+  // }, [searchTxt]);
+  const handleChange = (e) => {
+    let txt = e.target.value;
+    console.log(txt);
+    setsearchTxt(txt);
+    // if (searchTxt.length > 0)
+    deboucFetch(txt);
+    // else setRecipes([]);
+  };
   return (
     <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+      <h2>React Recipes Search</h2>
+      <input
+        placeholder="Enter Text here"
+        onChange={(e) => {
+          handleChange(e);
+        }}
+      ></input>
+      <div className="recipes">
+        {recipes.map((recipe) => {
+          return (
+            <div key={recipe.id} className="recipe">
+              {recipe.name}
+            </div>
+          );
+        })}
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
